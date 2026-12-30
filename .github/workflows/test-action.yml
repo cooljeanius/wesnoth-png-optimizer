@@ -1,0 +1,55 @@
+---
+name: Test action
+
+on:
+  push:
+    branches: ["latest"]
+  pull_request:
+    branches: ["latest"]
+  schedule:
+    # The action depends on the upstream Wesnoth repository, so check weekly.
+    - cron: '40 12 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Run the action
+    runs-on: ubuntu-latest
+    # woptipng can hang rather than fail on an incompatible Python version.
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Verify images with default inputs
+        uses: ./
+
+      - name: Verify images with a zero threshold
+        id: strict
+        uses: ./
+        continue-on-error: true
+        with:
+          path: tests/wesnoth-icon.png
+          threshold: 0
+
+      - name: Check that the unoptimized image was rejected and optimized
+        env:
+          OUTCOME: ${{ steps.strict.outcome }}
+        run: |
+          test "$OUTCOME" = failure
+          ! git -c core.fileMode=false diff --quiet -- tests/wesnoth-icon.png
+
+      - name: Use a nonexistent Wesnoth version
+        id: bad-version
+        uses: ./
+        continue-on-error: true
+        with:
+          wesnoth-version: nonexistent-ref
+
+      - name: Check that the nonexistent version was rejected
+        env:
+          OUTCOME: ${{ steps.bad-version.outcome }}
+        run: test "$OUTCOME" = failure
