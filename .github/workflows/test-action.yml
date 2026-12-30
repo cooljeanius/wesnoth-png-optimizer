@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
 
@@ -52,16 +52,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
 
       - name: Verify images with default inputs
-        uses: ./ # zizmor: ignore[self-repository]
+        uses: ./  # zizmor: ignore[self-repository]
 
       - name: Verify images with a zero threshold
         id: strict
-        uses: ./ # zizmor: ignore[self-repository]
+        uses: ./  # zizmor: ignore[self-repository]
         continue-on-error: true
         with:
           path: tests/wesnoth-icon.png
@@ -76,7 +76,7 @@ jobs:
 
       - name: Use a nonexistent Wesnoth version
         id: bad-version
-        uses: ./ # zizmor: ignore[self-repository]
+        uses: ./  # zizmor: ignore[self-repository]
         continue-on-error: true
         with:
           wesnoth-version: nonexistent-ref
