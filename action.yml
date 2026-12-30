@@ -1,3 +1,4 @@
+---
 name: 'PNG Optimizer'
 description: 'Runs the woptipng tool to verify the PNG images.'
 inputs:
