@@ -1,4 +1,5 @@
-FROM python:3.15-slim
+# woptipng.py hangs on Python 3.14+, as it needs the "fork" multiprocessing start method.
+FROM python:3.13-slim
 
 RUN apt-get update >/dev/null && \
     apt-get upgrade -y >/dev/null && \
@@ -22,7 +23,7 @@ RUN apt-get update >/dev/null && \
     rm -f /tmp/oxipng.deb && \
     rm -rf /var/lib/apt/lists/*
 
-RUN pip install pillow~=9.0
+RUN pip install pillow~=13.0
 
 COPY entrypoint.sh /entrypoint.sh
 ENTRYPOINT ["/entrypoint.sh"]

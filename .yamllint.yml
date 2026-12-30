@@ -1,0 +1,9 @@
+---
+extends: default
+
+rules:
+  line-length:
+    max: 100
+  truthy:
+    # GitHub workflows use "on" as a key.
+    check-keys: false
