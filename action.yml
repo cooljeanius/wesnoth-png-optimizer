@@ -2,6 +2,9 @@
 name: 'PNG Optimizer'
 description: 'Runs the woptipng tool to verify the PNG images.'
 author: czyzby
+branding:
+  icon: image
+  color: blue
 inputs:
   path:
     description: 'Path to file or directory that should be validated.'
