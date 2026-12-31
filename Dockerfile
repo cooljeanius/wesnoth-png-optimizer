@@ -16,14 +16,15 @@ RUN apt-get update >/dev/null && \
         *) echo "Unsupported architecture for oxipng" >&2; exit 1 ;; \
     esac && \
     curl -fsSL \
-        https://github.com/oxipng/oxipng/releases/download/v9.1.5/oxipng_9.1.5-1_$(dpkg --print-architecture).deb \
+        "https://github.com/oxipng/oxipng/releases/download/v9.1.5/oxipng_9.1.5-1_$(dpkg --print-architecture).deb" \
         -o /tmp/oxipng.deb && \
-    echo "$oxipng_sha256  /tmp/oxipng.deb" | sha256sum -c - && \
+    printf '%s  /tmp/oxipng.deb\n' "$oxipng_sha256" > /tmp/oxipng.sha256 && \
+    sha256sum -c /tmp/oxipng.sha256 && \
     apt-get install -y --no-install-recommends /tmp/oxipng.deb && \
-    rm -f /tmp/oxipng.deb && \
+    rm -f /tmp/oxipng.deb /tmp/oxipng.sha256 && \
     rm -rf /var/lib/apt/lists/*
 
-RUN pip install pillow~=13.0
+RUN pip install --no-cache-dir pillow~=13.0
 
 COPY entrypoint.sh /entrypoint.sh
 COPY run-woptipng.py /run-woptipng.py
