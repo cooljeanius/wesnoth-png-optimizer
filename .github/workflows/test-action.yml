@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   lint:
-    name: Lint workflows and YAML
+    name: Lint workflows, YAML, and shell scripts
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -44,6 +44,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: zizmor .
+
+      - name: Run ShellCheck
+        if: ${{ !cancelled() }}
+        env:
+          IMAGE: >-
+            koalaman/shellcheck@sha256:c9a9cafadb136460fb5a362f6d111427486be1762adb3493d80a56a53c1cc00f
+        run: |
+          git ls-files -z -- '*.sh' |
+            xargs -0 -r docker run --rm -v "$PWD:/repo:ro" -w /repo "$IMAGE"
 
   test:
     name: Run the action
