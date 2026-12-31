@@ -56,8 +56,24 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Test optimizer output isolation
+        run: python3 -m unittest discover -s tests
+
+      - name: Test entrypoint with interleaved worker output
+        run: |
+          docker build -t woptipng-regression .
+          docker run --rm -v "$PWD/tests:/tests:ro" --entrypoint bash woptipng-regression \
+            /tests/test_entrypoint.sh
+
       - name: Verify images with default inputs
         uses: ./  # zizmor: ignore[self-repository]
+
+      - name: Verify images with a specific Wesnoth version
+        uses: ./  # zizmor: ignore[self-repository]
+        with:
+          path: tests/wesnoth-icon.png
+          threshold: 45
+          wesnoth-version: 1.19.28
 
       - name: Verify images with a zero threshold
         id: strict
