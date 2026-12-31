@@ -26,4 +26,5 @@ RUN apt-get update >/dev/null && \
 RUN pip install pillow~=13.0
 
 COPY entrypoint.sh /entrypoint.sh
+COPY run-woptipng.py /run-woptipng.py
 ENTRYPOINT ["/entrypoint.sh"]

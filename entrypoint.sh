@@ -15,11 +15,14 @@ echo "Wesnoth repository is ready."
 
 echo ""
 echo "Running woptipng with a threshold of $2..."
-if output=$(python /wesnoth/utils/woptipng.py -d "$1" --threshold "$2" 2>&1); then
-    printf "%s\n" "$output" | \
+diagnostics=$(mktemp) || exit 1
+trap 'rm -f "$diagnostics"' EXIT
+if output=$(python -u /run-woptipng.py /wesnoth/utils/woptipng.py -d "$1" --threshold "$2" 2>"$diagnostics"); then
+    { cat "$diagnostics"; printf "\n%s\n" "$output"; } | \
         grep -P '^(optimized.*)|(not replacing.*)|(Nothing optimized.*)|(\d+ of \d+ files optimized.*)$' || true
 else
     status=$?
+    cat "$diagnostics" >&2
     printf "%s\n" "$output" >&2
     echo "woptipng exited with status $status." >&2
     exit "$status"
